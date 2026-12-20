@@ -1,6 +1,6 @@
 'use client'
 
-import { useConfig, useDocumentInfo, useField } from '@payloadcms/ui'
+import { useConfig, useField } from '@payloadcms/ui'
 import type { JSONFieldClientComponent } from 'payload'
 import React, { useEffect, useRef, useState } from 'react'
 
@@ -11,14 +11,10 @@ import { useEventIsolation } from './useEventIsolation'
 
 export const GeneratorField: JSONFieldClientComponent = ({ path }) => {
     const { value, setValue } = useField<FigureTurn[]>({ path })
-    const {
-        config: {
-            routes: { api },
-        },
-    } = useConfig()
-    const { collectionSlug } = useDocumentInfo()
-    // A shared figure is the link target for other posts, so it can't be rolled back from here.
-    const isShared = collectionSlug === 'ai-figures'
+    const { api } = useConfig().config.routes
+    // Other posts depend on a shared figure's history, so it can only be rolled back with a single link.
+    const links = useField<unknown[]>({ path: path.replace(/turns$/, 'usedBy') }).value?.length ?? 0
+    const canGoBack = links <= 1
 
     const turns = value ?? []
     const latest = turns[turns.length - 1]
@@ -113,18 +109,22 @@ export const GeneratorField: JSONFieldClientComponent = ({ path }) => {
                         Retry last
                     </button>
                 )}
-                {!isShared && turns.length > 1 && (
+                {turns.length > 1 && (
                     <button
                         type="button"
                         className="btn btn--style-secondary"
                         onClick={() => setValue(turns.slice(0, -1))}
-                        disabled={busy}
+                        disabled={busy || !canGoBack}
+                        title={canGoBack ? undefined : 'Linked from several posts'}
                     >
                         Go back one revision
                     </button>
                 )}
             </div>
             {error && <p style={{ color: 'var(--theme-error-500)' }}>{error}</p>}
+            {!canGoBack && turns.length > 1 && (
+                <p>Linked from {links} posts, so earlier revisions cannot be rolled back.</p>
+            )}
 
             {turns.length > 0 && (
                 <ol style={{ paddingLeft: '1.25rem' }}>

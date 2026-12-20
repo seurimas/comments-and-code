@@ -216,6 +216,10 @@ export interface AiFigure {
     | boolean
     | null;
   draft?: string | null;
+  /**
+   * Posts that link to this figure.
+   */
+  usedBy?: (number | Post)[] | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -365,6 +369,7 @@ export interface AiFiguresSelect<T extends boolean = true> {
   caption?: T;
   turns?: T;
   draft?: T;
+  usedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }

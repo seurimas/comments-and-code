@@ -18,9 +18,7 @@ export function BlockLabel() {
             routes: { api },
         },
     } = useConfig()
-    const turns = useField<FigureTurn[]>({ path: 'turns' }).value
     const figure = useField<Id | { id: Id } | null>({ path: 'figure' }).value
-    const caption = useField<string>({ path: 'caption' }).value
     const figureId = figure && typeof figure === 'object' ? figure.id : figure
 
     const [linked, setLinked] = useState<{ svg?: string; caption?: string | null }>({})
@@ -52,8 +50,7 @@ export function BlockLabel() {
         )
     }
 
-    const svg = figureId ? linked.svg : lastSvg(turns)
-    const text = figureId ? linked.caption : caption
+    const { svg, caption: text } = linked
     if (!svg) return <span>AI figure</span>
 
     // Mirrors the frontend `.ai-figure` card.

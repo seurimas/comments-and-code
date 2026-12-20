@@ -1,14 +1,14 @@
-import type { Condition, Field } from 'payload'
+import type { Field } from 'payload'
 
-/** Fields of one figure, shared by the post block and the figure library; `condition` hides them while the block is linked. */
-export const figureFields = (condition?: Condition): Field[] => [
+/** Fields of one figure in the library. */
+export const figureFields = (): Field[] => [
     {
         name: 'title',
         type: 'text',
-        admin: { condition, description: 'Used to find this figure again.' },
+        admin: { description: 'Used to find this figure again.' },
     },
-    { name: 'alt', type: 'text', required: true, admin: { condition } },
-    { name: 'caption', type: 'text', admin: { condition } },
+    { name: 'alt', type: 'text', required: true },
+    { name: 'caption', type: 'text' },
     {
         name: 'turns',
         type: 'json',
@@ -16,7 +16,6 @@ export const figureFields = (condition?: Condition): Field[] => [
         validate: (value: unknown) =>
             (Array.isArray(value) && value.length > 0) || 'Generate at least one image.',
         admin: {
-            condition,
             components: { Field: '/components/ai-figure/GeneratorField#GeneratorField' },
         },
     },

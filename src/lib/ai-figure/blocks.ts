@@ -1,18 +1,10 @@
-import type { FigureTurn } from './types'
-
 export type FigureBlockFields = {
-    id?: string
-    title?: string | null
-    alt?: string | null
-    caption?: string | null
-    turns?: FigureTurn[] | null
-    draft?: string | null
     figure?: number | string | { id: number | string } | null
 }
 
 type LexicalNode = { type?: string; fields?: FigureBlockFields & { blockType?: string }; children?: LexicalNode[] }
 
-/** Returns the live `fields` objects of every aiFigure block, so callers can mutate them in place. */
+/** Returns the `fields` of every aiFigure block. */
 export function findFigureBlocks(content: unknown): FigureBlockFields[] {
     const found: FigureBlockFields[] = []
     const visit = (node: LexicalNode | undefined) => {

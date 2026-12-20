@@ -17,7 +17,7 @@ const makeConverters =
             aiFigure: ({ node }: { node: SerializedBlockNode }) => {
                 const fields = node.fields as unknown as FigureBlockFields
                 const ref = figureRef(fields.figure)
-                const figure = ref === null ? (fields as unknown as AiFigureFields) : shared.get(String(ref))
+                const figure = ref === null ? undefined : shared.get(String(ref))
                 return figure ? <AiFigure {...figure} /> : null
             },
         },

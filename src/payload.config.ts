@@ -10,7 +10,7 @@ import { Media } from './collections/Media'
 import { Posts } from './collections/Posts'
 import { AiFigures } from './collections/AiFigures'
 import { generateFigure } from './endpoints/generate-figure'
-import { searchFigures, shareFigure } from './endpoints/figure-library'
+import { searchFigures } from './endpoints/figure-library'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -23,7 +23,7 @@ export default buildConfig({
     },
   },
   collections: [Users, Media, Posts, AiFigures],
-  endpoints: [generateFigure, searchFigures, shareFigure],
+  endpoints: [generateFigure, searchFigures],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

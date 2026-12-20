@@ -2,6 +2,7 @@ import { BlocksFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import type { CollectionConfig } from 'payload'
 
 import { AiFigure } from '@/blocks/AiFigure'
+import { syncFigureLinks } from '@/lib/ai-figure/links'
 
 const slugify = (value: string) =>
     value
@@ -17,6 +18,20 @@ export const Posts: CollectionConfig = {
         read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }),
     },
     versions: { drafts: { autosave: { interval: 2000 } } },
+    hooks: {
+        // Tracks the latest saved content, drafts included.
+        afterChange: [
+            async ({ doc, req }) => {
+                await syncFigureLinks(req, doc.id, doc.content)
+                return doc
+            },
+        ],
+        afterDelete: [
+            async ({ id, req }) => {
+                await syncFigureLinks(req, id, null)
+            },
+        ],
+    },
     fields: [
         { name: 'title', type: 'text', required: true },
         {
