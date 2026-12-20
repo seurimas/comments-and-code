@@ -21,13 +21,18 @@ export type AiFigureFields = {
     turns: FigureTurn[]
 }
 
+export type ShapeLanguageEntry = { key: string; value: string }
+
+/** A proposed edit to a shape language, keyed by entry. */
+export type ShapeLanguageChange = { op: 'set'; key: string; value: string } | { op: 'delete'; key: string }
+
 /** A library figure offered by the search. */
 export type FigureSearchResult = {
     figureId: number | string
+    shapeLanguageId: number | string | null
     /** Number of posts linking to it. */
     uses: number
     title: string
     alt: string
-    caption?: string | null
     turns: FigureTurn[]
 }

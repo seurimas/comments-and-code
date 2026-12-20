@@ -71,6 +71,7 @@ export interface Config {
     media: Media;
     posts: Post;
     'ai-figures': AiFigure;
+    'shape-languages': ShapeLanguage;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -82,6 +83,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     'ai-figures': AiFiguresSelect<false> | AiFiguresSelect<true>;
+    'shape-languages': ShapeLanguagesSelect<false> | ShapeLanguagesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -205,7 +207,7 @@ export interface AiFigure {
    */
   title?: string | null;
   alt: string;
-  caption?: string | null;
+  shapeLanguage?: (number | null) | ShapeLanguage;
   turns:
     | {
         [k: string]: unknown;
@@ -220,6 +222,32 @@ export interface AiFigure {
    * Posts that link to this figure.
    */
   usedBy?: (number | Post)[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shape-languages".
+ */
+export interface ShapeLanguage {
+  id: number;
+  name: string;
+  /**
+   * Used for figures created without a basis.
+   */
+  isDefault?: boolean | null;
+  /**
+   * Free-form key/value pairs included in every figure revision prompt.
+   */
+  entries?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -262,6 +290,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'ai-figures';
         value: number | AiFigure;
+      } | null)
+    | ({
+        relationTo: 'shape-languages';
+        value: number | ShapeLanguage;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -366,10 +398,21 @@ export interface PostsSelect<T extends boolean = true> {
 export interface AiFiguresSelect<T extends boolean = true> {
   title?: T;
   alt?: T;
-  caption?: T;
+  shapeLanguage?: T;
   turns?: T;
   draft?: T;
   usedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shape-languages_select".
+ */
+export interface ShapeLanguagesSelect<T extends boolean = true> {
+  name?: T;
+  isDefault?: T;
+  entries?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -18,16 +18,16 @@ export const searchFigures: Endpoint = {
             limit: LIMIT,
             sort: '-updatedAt',
             where: q
-                ? { or: [{ title: { like: q } }, { alt: { like: q } }, { caption: { like: q } }] }
+                ? { or: [{ title: { like: q } }, { alt: { like: q } }] }
                 : undefined,
         })
 
         const results: FigureSearchResult[] = library.docs.map((doc) => ({
             figureId: doc.id,
+            shapeLanguageId: (doc.shapeLanguage as number | null | undefined) ?? null,
             uses: doc.usedBy?.length ?? 0,
             title: doc.title || doc.alt,
             alt: doc.alt,
-            caption: doc.caption,
             turns: doc.turns as FigureTurn[],
         }))
 

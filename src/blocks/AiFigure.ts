@@ -12,5 +12,7 @@ export const AiFigure: Block = {
             required: true,
             admin: { components: { Field: '/components/ai-figure/FigurePicker#FigurePicker' } },
         },
+        // Edited from the picker; applies to this placement only.
+        { name: 'caption', type: 'text', admin: { hidden: true } },
     ],
 }

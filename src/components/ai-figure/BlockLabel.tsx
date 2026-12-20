@@ -20,8 +20,9 @@ export function BlockLabel() {
     } = useConfig()
     const figure = useField<Id | { id: Id } | null>({ path: 'figure' }).value
     const figureId = figure && typeof figure === 'object' ? figure.id : figure
+    const text = useField<string>({ path: 'caption' }).value
 
-    const [linked, setLinked] = useState<{ svg?: string; caption?: string | null }>({})
+    const [linked, setLinked] = useState<{ svg?: string }>({})
 
     useEffect(() => {
         if (!isCollapsed || !figureId) {
@@ -32,8 +33,8 @@ export function BlockLabel() {
         fetch(`${api}/ai-figures/${figureId}?depth=0`, { credentials: 'include', signal: controller.signal })
             .then(async (res) => {
                 if (!res.ok) return
-                const data = (await res.json()) as { turns?: FigureTurn[]; caption?: string | null }
-                setLinked({ svg: lastSvg(data.turns), caption: data.caption })
+                const data = (await res.json()) as { turns?: FigureTurn[] }
+                setLinked({ svg: lastSvg(data.turns) })
             })
             .catch(() => {})
         return () => controller.abort()
@@ -50,7 +51,7 @@ export function BlockLabel() {
         )
     }
 
-    const { svg, caption: text } = linked
+    const { svg } = linked
     if (!svg) return <span>AI figure</span>
 
     // Mirrors the frontend `.ai-figure` card.

@@ -25,6 +25,7 @@ import { UploadFeatureClient as UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { HorizontalRuleFeatureClient as HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { InlineToolbarFeatureClient as InlineToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { GeneratorField as GeneratorField_8402aebacceb3b4e6a77abe8bf813959 } from '../../../components/ai-figure/GeneratorField'
+import { ShapeLanguageEditor as ShapeLanguageEditor_496543622121636e26881a08af126f0c } from '../../../components/ai-figure/ShapeLanguageEditor'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
 /** @type import('payload').ImportMap */
@@ -56,5 +57,6 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#HorizontalRuleFeatureClient": HorizontalRuleFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#InlineToolbarFeatureClient": InlineToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/ai-figure/GeneratorField#GeneratorField": GeneratorField_8402aebacceb3b4e6a77abe8bf813959,
+  "/components/ai-figure/ShapeLanguageEditor#ShapeLanguageEditor": ShapeLanguageEditor_496543622121636e26881a08af126f0c,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

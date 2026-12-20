@@ -1,4 +1,5 @@
 export type FigureBlockFields = {
+    caption?: string | null
     figure?: number | string | { id: number | string } | null
 }
 

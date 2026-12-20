@@ -1,23 +1,18 @@
 'use client'
 
-import { useConfig, useDocumentDrawer, useField } from '@payloadcms/ui'
+import { useConfig, useField } from '@payloadcms/ui'
 import type { RelationshipFieldClientComponent } from 'payload'
 import React, { useEffect, useRef, useState } from 'react'
 
 import { basisTurn } from '@/lib/ai-figure/request'
 import { svgToDataUri } from '@/lib/ai-figure/svg'
-import type { FigureSearchResult, FigureTurn } from '@/lib/ai-figure/types'
+import type { FigureSearchResult } from '@/lib/ai-figure/types'
 
+import { FigureForm, type FigureData } from './FigureForm'
+import { IsolatedText } from './IsolatedText'
 import { useEventIsolation } from './useEventIsolation'
 
 type Id = number | string
-type LinkedFigure = {
-    title?: string | null
-    alt: string
-    caption?: string | null
-    turns: FigureTurn[]
-    usedBy?: unknown[] | null
-}
 
 const thumbStyle = { width: 56, height: 56, objectFit: 'contain', background: '#fff', border: '1px solid #ccc' } as const
 
@@ -30,6 +25,7 @@ export const FigurePicker: RelationshipFieldClientComponent = ({ path }) => {
     } = useConfig()
 
     const figureId = value && typeof value === 'object' ? value.id : value
+    const caption = useField<string>({ path: path.replace(/figure$/, 'caption') })
 
     const [open, setOpen] = useState(false)
     const [query, setQuery] = useState('')
@@ -37,11 +33,8 @@ export const FigurePicker: RelationshipFieldClientComponent = ({ path }) => {
     const [loading, setLoading] = useState(false)
     const [busy, setBusy] = useState(false)
     const [error, setError] = useState<string | null>(null)
-    const [linked, setLinked] = useState<LinkedFigure | null>(null)
-    const [reloads, setReloads] = useState(0)
-
-    const [CreateDrawer, , createDrawer] = useDocumentDrawer({ collectionSlug: 'ai-figures' })
-    const [EditDrawer, , editDrawer] = useDocumentDrawer({ collectionSlug: 'ai-figures', id: (figureId ?? undefined) as number | undefined })
+    const [linked, setLinked] = useState<FigureData | null>(null)
+    const [creating, setCreating] = useState(false)
 
     const rootRef = useRef<HTMLDivElement>(null)
     const inputRef = useRef<HTMLInputElement>(null)
@@ -102,7 +95,7 @@ export const FigurePicker: RelationshipFieldClientComponent = ({ path }) => {
         fetch(`${api}/ai-figures/${figureId}?depth=0`, { credentials: 'include', signal: controller.signal })
             .then(async (res) => {
                 if (!res.ok) throw new Error('The linked figure could not be loaded.')
-                setLinked((await res.json()) as LinkedFigure)
+                setLinked((await res.json()) as FigureData)
             })
             .catch((e) => {
                 if (!controller.signal.aborted) {
@@ -111,11 +104,12 @@ export const FigurePicker: RelationshipFieldClientComponent = ({ path }) => {
                 }
             })
         return () => controller.abort()
-    }, [api, figureId, reloads])
+    }, [api, figureId])
 
     const link = (id: Id) => {
         setValue(id)
         setOpen(false)
+        setCreating(false)
     }
 
     // Copies only the latest image into a new figure, so the original keeps its own history.
@@ -130,7 +124,7 @@ export const FigurePicker: RelationshipFieldClientComponent = ({ path }) => {
                 body: JSON.stringify({
                     title: result.title,
                     alt: result.alt,
-                    caption: result.caption,
+                    shapeLanguage: result.shapeLanguageId,
                     turns: [basisTurn(result.title, result.turns[result.turns.length - 1].svg)],
                 }),
             })
@@ -144,43 +138,48 @@ export const FigurePicker: RelationshipFieldClientComponent = ({ path }) => {
         }
     }
 
-    const latest = linked?.turns[linked.turns.length - 1]
-    const uses = linked?.usedBy?.length ?? 0
-
     return (
         <div ref={rootRef} className="field-type" style={{ display: 'grid', gap: '0.75rem' }}>
             {figureId ? (
                 <>
                     <label className="field-label">Linked figure</label>
-                    {latest && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                            src={svgToDataUri(latest.svg)}
-                            alt={linked?.alt ?? ''}
-                            style={{ maxWidth: '100%', background: '#fff', border: '1px solid #ccc' }}
+                    <IsolatedText
+                        label="Caption (this post only)"
+                        value={caption.value ?? ''}
+                        onChange={caption.setValue}
+                    />
+                    {linked ? (
+                        <FigureForm
+                            key={figureId}
+                            initial={linked}
+                            actions={(dirty) => (
+                                <button
+                                    type="button"
+                                    className="btn btn--style-secondary"
+                                    onClick={() => (!dirty || window.confirm('Discard unsaved changes to this figure?')) && setValue(null)}
+                                >
+                                    Unlink
+                                </button>
+                            )}
                         />
+                    ) : (
+                        !error && <p>Loading...</p>
                     )}
-                    <div>
-                        <strong>{linked?.title || linked?.alt}</strong>
-                        {linked?.caption && <div>{linked.caption}</div>}
-                    </div>
-                    {uses > 1 && (
-                        <p>Linked from {uses} posts. Edits apply to all of them, and its history cannot be rolled back.</p>
-                    )}
-                    <div style={{ display: 'flex', gap: '0.5rem' }}>
-                        <button type="button" className="btn btn--style-secondary" onClick={editDrawer.openDrawer}>
-                            Edit figure
-                        </button>
-                        <button type="button" className="btn btn--style-secondary" onClick={() => setValue(null)}>
-                            Unlink
-                        </button>
-                    </div>
-                    <EditDrawer onSave={() => setReloads((n) => n + 1)} />
                 </>
+            ) : creating ? (
+                <FigureForm
+                    initial={{}}
+                    onSaved={(doc) => link(doc.id)}
+                    actions={() => (
+                        <button type="button" className="btn btn--style-secondary" onClick={() => setCreating(false)}>
+                            Cancel
+                        </button>
+                    )}
+                />
             ) : (
                 <>
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
-                        <button type="button" className="btn btn--style-primary" onClick={createDrawer.openDrawer}>
+                        <button type="button" className="btn btn--style-primary" onClick={() => setCreating(true)}>
                             Create new figure
                         </button>
                         <button
@@ -192,12 +191,6 @@ export const FigurePicker: RelationshipFieldClientComponent = ({ path }) => {
                             {open ? 'Close search' : 'Reuse an existing figure'}
                         </button>
                     </div>
-                    <CreateDrawer
-                        onSave={({ doc }) => {
-                            link(doc.id as Id)
-                            createDrawer.closeDrawer()
-                        }}
-                    />
                     {open && (
                         <div style={{ display: 'grid', gap: '0.5rem' }}>
                             <input
@@ -205,7 +198,7 @@ export const FigurePicker: RelationshipFieldClientComponent = ({ path }) => {
                                 type="search"
                                 defaultValue=""
                                 autoFocus
-                                placeholder="Search by title, alt text or caption"
+                                placeholder="Search by title or alt text"
                                 aria-label="Search existing figures"
                                 style={{ width: '100%' }}
                             />
@@ -227,7 +220,6 @@ export const FigurePicker: RelationshipFieldClientComponent = ({ path }) => {
                                                 <strong>{result.title}</strong>{' '}
                                                 <small>{result.uses === 1 ? 'Used in 1 post' : `Used in ${result.uses} posts`}</small>
                                                 <div>{result.alt}</div>
-                                                {result.caption && <div>{result.caption}</div>}
                                             </div>
                                             <div style={{ display: 'flex', gap: '0.25rem' }}>
                                                 <button type="button" className="btn btn--style-primary" disabled={busy} onClick={() => link(result.figureId)}>

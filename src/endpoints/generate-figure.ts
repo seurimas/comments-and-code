@@ -2,7 +2,7 @@ import type { Endpoint } from 'payload'
 
 import { buildRequest, SYSTEM_PROMPT } from '@/lib/ai-figure/request'
 import { extractSvg } from '@/lib/ai-figure/svg'
-import type { FigureTurn } from '@/lib/ai-figure/types'
+import type { FigureTurn, ShapeLanguageEntry } from '@/lib/ai-figure/types'
 
 export const generateFigure: Endpoint = {
     path: '/ai-figure/generate',
@@ -11,7 +11,7 @@ export const generateFigure: Endpoint = {
         if (!req.user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
 
         const body = (await req.json?.()) as
-            | { turns?: FigureTurn[]; instruction?: string }
+            | { turns?: FigureTurn[]; instruction?: string; shapeLanguage?: number | string | null }
             | undefined
         const instruction = body?.instruction?.trim()
         const turns = Array.isArray(body?.turns) ? body.turns : []
@@ -21,7 +21,16 @@ export const generateFigure: Endpoint = {
             // Loaded lazily so the agent SDK stays out of Payload's config-load path.
             const { runPi } = await import('@/lib/ai-figure/pi')
 
-            const request = buildRequest(turns, instruction)
+            const language = body?.shapeLanguage
+                ? await req.payload.findByID({
+                      collection: 'shape-languages',
+                      id: body.shapeLanguage,
+                      depth: 0,
+                      disableErrors: true,
+                  })
+                : null
+
+            const request = buildRequest(turns, instruction, (language?.entries ?? []) as ShapeLanguageEntry[])
             const result = await runPi(SYSTEM_PROMPT, request)
 
             const turn: FigureTurn = {
