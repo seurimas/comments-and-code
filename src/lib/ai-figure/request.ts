@@ -35,3 +35,18 @@ export function buildRequest(
         instruction,
     ].join('\n')
 }
+
+/** The only history item carried over when a figure is used as a basis; no model was called for it. */
+export function basisTurn(name: string, svg: string): FigureTurn {
+    return {
+        id: crypto.randomUUID(),
+        instruction: `Starting from an existing image, ${name}`,
+        request: '',
+        systemPrompt: '',
+        response: '',
+        svg,
+        provider: '',
+        model: '',
+        createdAt: new Date().toISOString(),
+    }
+}

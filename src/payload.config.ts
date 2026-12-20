@@ -8,7 +8,9 @@ import sharp from 'sharp'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Posts } from './collections/Posts'
+import { AiFigures } from './collections/AiFigures'
 import { generateFigure } from './endpoints/generate-figure'
+import { searchFigures, shareFigure } from './endpoints/figure-library'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -20,8 +22,8 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Posts],
-  endpoints: [generateFigure],
+  collections: [Users, Media, Posts, AiFigures],
+  endpoints: [generateFigure, searchFigures, shareFigure],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

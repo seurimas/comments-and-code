@@ -1,22 +1,21 @@
 import type { Block } from 'payload'
 
+import { figureFields } from './figureFields'
+
+const isOwn = (_data: unknown, siblingData: { figure?: unknown } | undefined) => !siblingData?.figure
+
 export const AiFigure: Block = {
     slug: 'aiFigure',
     labels: { singular: 'AI figure', plural: 'AI figures' },
+    admin: { components: { Label: '/components/ai-figure/BlockLabel#BlockLabel' } },
     fields: [
-        { name: 'alt', type: 'text', required: true },
-        { name: 'caption', type: 'text' },
         {
-            name: 'turns',
-            type: 'json',
-            required: true,
-            validate: (value) =>
-                (Array.isArray(value) && value.length > 0) || 'Generate at least one image.',
-            admin: {
-                components: { Field: '/components/ai-figure/GeneratorField#GeneratorField' },
-            },
+            // Set when this block links to a shared figure instead of holding its own.
+            name: 'figure',
+            type: 'relationship',
+            relationTo: 'ai-figures',
+            admin: { components: { Field: '/components/ai-figure/FigurePicker#FigurePicker' } },
         },
-        // Unsent instruction text; a real field so it persists with drafts like alt and caption.
-        { name: 'draft', type: 'textarea', admin: { hidden: true } },
+        ...figureFields(isOwn),
     ],
 }

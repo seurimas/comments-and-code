@@ -51,16 +51,20 @@ export function AiFigure({ alt, caption, turns }: AiFigureFields) {
                             <>
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img src={svgToDataUri(current.svg)} alt={`Result of: ${current.instruction}`} />
-                                <details>
-                                    <summary>Exact request sent to the model</summary>
-                                    <pre>{current.request}</pre>
-                                </details>
-                                <p className="ai-figure__model">
-                                    Model: {current.provider}/{current.model}
-                                </p>
+                                {current.request && (
+                                    <details>
+                                        <summary>Exact request sent to the model</summary>
+                                        <pre>{current.request}</pre>
+                                    </details>
+                                )}
+                                {current.model && (
+                                    <p className="ai-figure__model">
+                                        Model: {current.provider}/{current.model}
+                                    </p>
+                                )}
                             </>
                         ) : (
-                            <pre>{turns[0].systemPrompt}</pre>
+                            <pre>{turns.find((turn) => turn.systemPrompt)?.systemPrompt}</pre>
                         )}
                     </div>
                 </div>

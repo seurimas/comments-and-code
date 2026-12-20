@@ -20,3 +20,19 @@ export type AiFigureFields = {
     caption?: string | null
     turns: FigureTurn[]
 }
+
+/** A figure offered by the search: a shared library entry, or an inline figure inside a post. */
+export type FigureSearchResult = {
+    key: string
+    source: 'library' | 'post'
+    /** Library figures only. */
+    figureId?: number | string
+    /** Inline figures only. */
+    postId?: number | string
+    blockId?: string
+    postTitle?: string
+    title: string
+    alt: string
+    caption?: string | null
+    turns: FigureTurn[]
+}

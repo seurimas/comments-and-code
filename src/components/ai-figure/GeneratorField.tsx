@@ -1,27 +1,13 @@
 'use client'
 
-import { useConfig, useField } from '@payloadcms/ui'
+import { useConfig, useDocumentInfo, useField } from '@payloadcms/ui'
 import type { JSONFieldClientComponent } from 'payload'
 import React, { useEffect, useRef, useState } from 'react'
 
 import { svgToDataUri } from '@/lib/ai-figure/svg'
 import type { FigureTurn } from '@/lib/ai-figure/types'
 
-// The field lives inside the Lexical editor, which listens natively on its root and would
-// otherwise swallow these events (select all, copy, paste, typing...) before the textarea.
-const ISOLATED_EVENTS = [
-    'keydown',
-    'keyup',
-    'keypress',
-    'beforeinput',
-    'input',
-    'copy',
-    'cut',
-    'paste',
-    'compositionstart',
-    'compositionupdate',
-    'compositionend',
-] as const
+import { useEventIsolation } from './useEventIsolation'
 
 export const GeneratorField: JSONFieldClientComponent = ({ path }) => {
     const { value, setValue } = useField<FigureTurn[]>({ path })
@@ -30,6 +16,9 @@ export const GeneratorField: JSONFieldClientComponent = ({ path }) => {
             routes: { api },
         },
     } = useConfig()
+    const { collectionSlug } = useDocumentInfo()
+    // A shared figure is the link target for other posts, so it can't be rolled back from here.
+    const isShared = collectionSlug === 'ai-figures'
 
     const turns = value ?? []
     const latest = turns[turns.length - 1]
@@ -47,19 +36,14 @@ export const GeneratorField: JSONFieldClientComponent = ({ path }) => {
     const setDraftRef = useRef(setDraft)
     setDraftRef.current = setDraft
 
+    useEventIsolation(rootRef)
+
     useEffect(() => {
-        const root = rootRef.current
         const textarea = textareaRef.current
-        if (!root || !textarea) return
-        const stop = (e: Event) => e.stopPropagation()
-        // React delegates from above the editor, so the stopped input event never reaches onChange.
+        if (!textarea) return
         const sync = () => setDraftRef.current(textarea.value)
         textarea.addEventListener('input', sync)
-        for (const type of ISOLATED_EVENTS) root.addEventListener(type, stop)
-        return () => {
-            textarea.removeEventListener('input', sync)
-            for (const type of ISOLATED_EVENTS) root.removeEventListener(type, stop)
-        }
+        return () => textarea.removeEventListener('input', sync)
     }, [])
 
     // Restores the text once the saved form state arrives (e.g. after a refresh).
@@ -127,6 +111,16 @@ export const GeneratorField: JSONFieldClientComponent = ({ path }) => {
                 {latest && (
                     <button type="button" className="btn btn--style-secondary" onClick={retry} disabled={busy}>
                         Retry last
+                    </button>
+                )}
+                {!isShared && turns.length > 1 && (
+                    <button
+                        type="button"
+                        className="btn btn--style-secondary"
+                        onClick={() => setValue(turns.slice(0, -1))}
+                        disabled={busy}
+                    >
+                        Go back one revision
                     </button>
                 )}
             </div>
