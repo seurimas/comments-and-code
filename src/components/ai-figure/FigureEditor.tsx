@@ -101,7 +101,10 @@ export function FigureEditor({
                     <button
                         type="button"
                         className="btn btn--style-secondary"
-                        onClick={() => onTurnsChange(turns.slice(0, -1))}
+                        onClick={() => {
+                            onTurnsChange(turns.slice(0, -1))
+                            onInstructionChange(latest.instruction)
+                        }}
                         disabled={busy || !canGoBack}
                         title={canGoBack ? undefined : 'Linked from several posts'}
                     >
